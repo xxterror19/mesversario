@@ -2,181 +2,585 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Para Mi Amor ❤️</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Nuestro Amor | Mesversario Especial ❤️</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #ffe3e3 0%, #fecaca 100%);
-            color: #4a0404;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #ffdde1, #ee9ca7);
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Canvas de partículas (corazones flotantes) */
+        #floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Contenedor principal estilo glassmorphism */
+        .glass-card {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 248, 250, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 28px 24px 36px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.6);
             text-align: center;
         }
 
-        .container {
-            background: white;
-            padding: 35px 25px;
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(244, 63, 94, 0.2);
-            max-width: 500px;
-            width: 100%;
+        .glass-card:hover {
+            transform: scale(1.01);
+        }
+
+        /* Título principal con gradiente y animación */
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.7rem;
+            background: linear-gradient(135deg, #be185d, #e11d48, #f97316);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shine 4s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes shine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Contador de tiempo dinámico */
+        .time-counter {
+            background: rgba(225, 29, 72, 0.12);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 8px 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 0 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #9f1239;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+            flex-wrap: wrap;
+        }
+
+        .time-counter span {
+            background: #e11d48;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        /* Reproductor de música personalizado */
+        .music-player-premium {
+            background: #ffffffcc;
+            backdrop-filter: blur(8px);
+            border-radius: 100px;
+            padding: 8px 16px;
+            margin: 20px 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #ffe2e6;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #831843;
+            background: #fff0f3;
+            padding: 5px 14px;
+            border-radius: 40px;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fce7f3;
+            padding: 5px 16px;
+            border-radius: 50px;
+        }
+
+        .ctrl-btn {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: #be123c;
+            transition: all 0.2s;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(225, 29, 72, 0.2);
+        }
+
+        .progress-container {
+            flex: 1;
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 5px;
+            background: #ffcdd6;
+            border-radius: 10px;
+            cursor: pointer;
             position: relative;
         }
 
-        h1 {
-            color: #e11d48;
-            font-size: 2.3rem;
-            margin-bottom: 10px;
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #e11d48;
+            border-radius: 10px;
+            transition: width 0.1s linear;
         }
 
-        .counter {
-            font-size: 1.1rem;
-            font-weight: bold;
+        .time {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #9f1239;
+        }
+
+        .file-upload-label {
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
             color: #be123c;
-            margin-bottom: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #fecdd3;
+        }
+
+        .file-upload-label:hover {
             background: #ffe4e6;
-            padding: 10px 20px;
-            border-radius: 30px;
-            display: inline-block;
         }
 
-        /* DISEÑO PARA EL REPRODUCTOR DE MÚSICA */
-        .audio-player {
-            margin: 15px 0 25px 0;
-            background: #fff1f2;
-            padding: 10px;
-            border-radius: 50px;
+        #music-file {
+            display: none;
+        }
+
+        /* Caja de frase */
+        .phrase-glow {
+            background: rgba(255, 245, 247, 0.8);
+            border-radius: 32px;
+            padding: 28px 20px;
+            margin: 20px 0 28px;
+            border: 1px solid rgba(225, 29, 72, 0.25);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05);
+            min-height: 110px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px dashed #f43f5e;
-        }
-
-        .box-phrase {
-            min-height: 140px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 25px;
-            background: #fafafa;
-            padding: 15px;
-            border-radius: 15px;
-            border-left: 5px solid #e11d48;
         }
 
         #phrase {
-            font-size: 1.25rem;
-            font-style: italic;
-            line-height: 1.6;
-            color: #4c0519;
-            margin: 0;
-            transition: opacity 0.3s ease;
+            font-size: 1.35rem;
+            line-height: 1.45;
+            font-weight: 500;
+            color: #2d0a13;
+            font-family: 'Inter', sans-serif;
+            transition: opacity 0.2s ease;
+            opacity: 1;
         }
 
-        button {
-            background-color: #e11d48;
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4);
-            transition: transform 0.2s, background-color 0.2s;
+        /* Botón principal */
+        .btn-magic {
+            background: linear-gradient(95deg, #e11d48, #f43f5e);
             width: 100%;
+            border: none;
+            padding: 16px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 12px 20px -10px #e11d4880;
+            transition: 0.2s;
         }
 
-        button:hover {
-            background-color: #be123c;
-            transform: scale(1.02);
+        .btn-magic:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.05);
         }
 
-        button:active {
-            transform: scale(0.98);
+        .heart-pulse {
+            font-size: 1.6rem;
+            animation: pulseIcon 1.2s infinite;
+            display: inline-block;
         }
 
-        .heart {
-            color: #e11d48;
-            font-size: 1.5rem;
-            margin-top: 25px;
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
+        @keyframes pulseIcon {
             0% { transform: scale(1); }
-            50% { transform: scale(1.15); }
+            50% { transform: scale(1.2); }
             100% { transform: scale(1); }
+        }
+
+        .footer-love {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 520px) {
+            .glass-card {
+                padding: 20px 18px 28px;
+            }
+            .title {
+                font-size: 1.9rem;
+            }
+            #phrase {
+                font-size: 1.1rem;
+            }
+            .music-player-premium {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 36px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>¡Feliz Mesversario! 🌹</h1>
-        <div class="counter">🗓️ 1 Año y 4 Meses Juntos</div>
+    <canvas id="floating-hearts"></canvas>
+
+    <div class="glass-card">
+        <h1 class="title">✨ Feliz Mesversario ✨</h1>
         
-        <div class="audio-player">
-            <audio id="background-music" controls loop style="width: 100%; max-width: 280px;">
-                <source src="tutu.mp3" type="audio/mpeg">
-                Tu navegador no soporta este reproductor.
-            </audio>
-        </div>
-        
-        <div class="box-phrase">
-            <p id="phrase">Presiona el botón de abajo para recordar nuestra hermosa historia... ✨</p>
+        <div class="time-counter" id="dynamic-counter">
+            💗 Calculando tiempo juntos... 💗
         </div>
 
-        <button onclick="changePhrase()">Ver momento especial 💞</button>
+        <div class="music-player-premium">
+            <div class="track-info">
+                <span>🎵</span>
+                <span id="track-name">Nuestra melodía</span>
+            </div>
+            <div class="audio-controls">
+                <button class="ctrl-btn" id="playPauseBtn">▶️</button>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span class="time" id="timeCurrent">0:00</span>
+                    <span class="time">/</span>
+                    <span class="time" id="timeDuration">0:00</span>
+                </div>
+            </div>
+            <label class="file-upload-label">
+                📂 Subir canción
+                <input type="file" id="music-file" accept="audio/mpeg, audio/mp3, audio/wav">
+            </label>
+        </div>
         
-        <div class="heart">❤️</div>
+        <div class="phrase-glow">
+            <p id="phrase">Presiona el botón y revive cada latido de nuestra historia... 💌</p>
+        </div>
+
+        <button class="btn-magic" id="specialBtn">
+            <span>💎 Ver recuerdo especial</span>
+            <span class="heart-pulse">❤️</span>
+        </button>
+        
+        <div class="footer-love">
+            <span>🌹 Cada clic es un mes de amor 🌹</span>
+        </div>
     </div>
 
     <script>
-        // Aquí están las frases mes a mes con emojis románticos de acuerdo al texto
-        const frasesPorMes = [
-            "Mes 1: El inicio de todo. Cuando te conocí, nunca imaginé que te convertirías en mi universo completo. 🔗✨",
-            "Mes 2: Dos meses llenos de risas, llamadas eternas y de darme cuenta que ya no quería estar sin ti. 📱❤️",
-            "Mes 3: Tres meses sumando momentos hermosos. Tu sonrisa se volvió mi parte favorita del día. 👑😊",
-            "Mes 4: Cuatro meses compartiendo abrazos que curan todo y besos que me desarman por completo. 🫂💋",
-            "Mes 5: Cinco meses y sigo sintiendo las mismas mariposas en el estómago que el primer día. 🦋💫",
-            "Mes 6: ¡Medio año juntos! Seis meses confirmando que eres la decisión más bonita de mi vida. 🗓️💝",
-            "Mes 7: Siete meses de complicidad pura, chistes internos y de ser los mejores mejores amigos y novios. 🎒🤪",
-            "Mes 8: Ocho meses donde cada día a tu lado es un refugio seguro. Gracias por tanta paz. 🏡🕊️",
-            "Mes 9: Nueve meses mirándote y pensando: ¡Qué suerte tengo de tener a esta personita conmigo! 🍀👀",
-            "Mes 10: Diez meses construyendo recuerdos que me hacen sonreír a solas cuando me acuerdo de ti. 📸🎈",
-            "Mes 11: Once meses de aprender juntos, apoyarnos en las malas y celebrar en las buenas. 📈🤝",
-            "Mes 12: ¡UN AÑO! 365 días amándote, creciendo de tu mano y agradeciendo al cielo por cruzarte en mi camino. 🎂🎉",
-            "Mes 13: Un año y un mes... Empezar este nuevo ciclo contigo me llena de una ilusión gigante. 🚀🌟",
-            "Mes 14: Un año y dos meses. La rutina contigo nunca es aburrida, cada detalle sigue siendo mágico. ☕🎨",
-            "Mes 15: Un año y tres meses compartiendo sueños a futuro, planes locos y un amor que no para de crecer. ✈️🗺️",
-            "Mes 16: ¡Hoy cumplimos 1 año y 4 meses! Gracias por ser mi presente y mi futuro. Te amo con toda mi alma. 🥂💍",
-			"Te amo: gracias por estar siempre ah mi lado mi amor te amo con todo mi corozon mi princensa hermosa. 👑✨❤️"
-			
-        ];
-
-        let indexActual = 0;
-
-        function changePhrase() {
-            const textElement = document.getElementById("phrase");
-            textElement.style.opacity = 0;
+        document.addEventListener("DOMContentLoaded", () => {
             
-            setTimeout(() => {
-                // Muestra las frases en orden cronológico
-                textElement.innerText = frasesPorMes[indexActual];
-                textElement.style.opacity = 1;
+            const frasesPorMes = [
+                "Mes 1: El día que cruzamos miradas y supe que nada volvería a ser igual. 🔥✨",
+                "Mes 2: Dos meses de mensajes a medianoche y sonrisas que no podía ocultar. 📱💘",
+                "Mes 3: Tres meses y tu voz ya era mi canción favorita. 🎶😌",
+                "Mes 4: Cuatro meses compartiendo secretos y abrazos que saben a hogar. 🏡💗",
+                "Mes 5: Cinco meses y las mariposas siguen en mi vientre cada vez que te veo. 🦋🌟",
+                "Mes 6: ¡Medio año! Contigo aprendí que el amor de verdad no pesa, eleva. 🎈💫",
+                "Mes 7: Siete meses de complicidad, de reír hasta llorar y construir 'nosotros'. 🤞😂",
+                "Mes 8: Ocho meses descubriendo que la rutina a tu lado es pura magia. ☕📖",
+                "Mes 9: Nueve meses y cada día agradezco al universo por tu ternura. 🌌🙏",
+                "Mes 10: Diez meses siendo el equipo más bonito, apoyándonos sin condiciones. 🤝💪",
+                "Mes 11: Once meses de aprendizaje, de crecer juntos, de amarnos más cada amanecer. 🌅❤️‍🔥",
+                "Mes 12: ¡UN AÑO COMPLETO! 365 días sellando un amor que trasciende. 🎂🏆",
+                "Mes 13: Un año y un mes... El cielo nos regaló un nuevo ciclo, y quiero vivirlo todo contigo. 🚀🌠",
+                "Mes 14: Un año y dos meses, cada detalle tuyo sigue encendiéndome el alma. 🔥🎨",
+                "Mes 15: Un año y tres meses planeando un futuro lleno de viajes y risas. ✈️🗺️",
+                "Mes 16: ¡HOY! 1 año y 4 meses. Mi corazón late por ti, hoy y siempre. Te amo hasta el infinito. 🥂💍💥"
+            ];
+            
+            let currentIndex = 0;
+            const phraseElement = document.getElementById('phrase');
+            const specialBtn = document.getElementById('specialBtn');
+            
+            // ----------------------------------------------------
+            // REPRODUCTOR DE MÚSICA - CONFIGURACIÓN DE TU CANCIÓN
+            // ----------------------------------------------------
+            // CAMBIA 'tu-cancion.mp3' por el nombre exacto de tu archivo de música
+            let audioElement = new Audio('tutu.mp3'); 
+            let isPlaying = false;
+            
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const timeCurrentSpan = document.getElementById('timeCurrent');
+            const timeDurationSpan = document.getElementById('timeDuration');
+            const trackNameSpan = document.getElementById('track-name');
+            const fileInput = document.getElementById('music-file');
+
+            function changePhraseWithMagic() {
+                if (!phraseElement) return;
                 
-                // Pasa al siguiente mes. Al llegar al final, se reinicia.
-                indexActual = (indexActual + 1) % frasesPorMes.length;
-            }, 300);
+                const newText = frasesPorMes[currentIndex];
+                phraseElement.style.opacity = '0';
+                
+                try {
+                    canvasConfetti({
+                        particleCount: 90,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#e11d48', '#f97316', '#ffb3c6', '#ffffff']
+                    });
+                } catch(e) { console.log("Confetti bloqueado"); }
+                
+                setTimeout(() => {
+                    phraseElement.innerText = newText;
+                    phraseElement.style.opacity = '1';
+                    currentIndex = (currentIndex + 1) % frasesPorMes.length;
+                }, 200);
+            }
+            
+            if (specialBtn) {
+                specialBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    changePhraseWithMagic();
+                    
+                    // Activa la música al hacer el primer clic (así el celular no la bloquea)
+                    if (!isPlaying && audioElement.src !== '') {
+                        audioElement.play().then(() => {
+                            isPlaying = true;
+                            if (playPauseBtn) playPauseBtn.innerHTML = '⏸️';
+                        }).catch(() => console.log("Bloqueo preventivo de reproducción automática superado"));
+                    }
+                });
+            }
+            
+            // ----------------------------------------------------
+            // CONTADOR DINÁMICO DE TIEMPO JUNTOS
+            // ----------------------------------------------------
+            function updateTimeTogether() {
+                // Configurado en 2025 para reflejar correctamente 1 año y 4 meses
+                const startDate = new Date(2025, 0, 15); 
+                const today = new Date();
+                
+                let years = today.getFullYear() - startDate.getFullYear();
+                let months = today.getMonth() - startDate.getMonth();
+                let days = today.getDate() - startDate.getDate();
+                
+                if (days < 0) {
+                    const previousMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+                    days += previousMonthEnd.getDate();
+                    months--;
+                }
+                if (months < 0) {
+                    months += 12;
+                    years--;
+                }
+                
+                const totalDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+                const counterDiv = document.getElementById('dynamic-counter');
+                
+                if (counterDiv) {
+                    let timeString = `📅 `;
+                    if (years > 0) timeString += `${years} año${years !== 1 ? 's' : ''}, `;
+                    timeString += `${months} mes${months !== 1 ? 'es' : ''} y ${days} día${days !== 1 ? 's' : ''} juntos 💖`;
+                    counterDiv.innerHTML = `${timeString} <span>✨ ${totalDays} días ✨</span>`;
+                }
+            }
+            
+            updateTimeTogether();
+            setInterval(updateTimeTogether, 86400000);
+
+            // CONTROLES DEL REPRODUCTOR
+            function formatTime(seconds) {
+                if (isNaN(seconds)) return "0:00";
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+            
+            if (audioElement) {
+                audioElement.addEventListener('timeupdate', () => {
+                    if (audioElement.duration && progressFill && timeCurrentSpan && timeDurationSpan) {
+                        const percent = (audioElement.currentTime / audioElement.duration) * 100;
+                        progressFill.style.width = `${percent}%`;
+                        timeCurrentSpan.innerText = formatTime(audioElement.currentTime);
+                        timeDurationSpan.innerText = formatTime(audioElement.duration);
+                    }
+                });
+                audioElement.addEventListener('loadedmetadata', () => {
+                    if (timeDurationSpan) timeDurationSpan.innerText = formatTime(audioElement.duration);
+                });
+                audioElement.addEventListener('ended', () => {
+                    isPlaying = false;
+                    if (playPauseBtn) playPauseBtn.innerHTML = '▶️';
+                });
+            }
+            
+            if (playPauseBtn) {
+                playPauseBtn.addEventListener('click', () => {
+                    if (!audioElement.src) {
+                        alert('💖 Sube una canción usando el botón "Subir canción" o añade una en el código para tener música de fondo 💖');
+                        return;
+                    }
+                    if (isPlaying) {
+                        audioElement.pause();
+                        playPauseBtn.innerHTML = '▶️';
+                    } else {
+                        audioElement.play().catch(() => {});
+                        playPauseBtn.innerHTML = '⏸️';
+                    }
+                    isPlaying = !isPlaying;
+                });
+            }
+            
+            if (progressBar && progressFill) {
+                progressBar.addEventListener('click', (e) => {
+                    if (!audioElement.duration) return;
+                    const rect = progressBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    audioElement.currentTime = percent * audioElement.duration;
+                });
+            }
+            
+            if (fileInput) {
+                fileInput.addEventListener('change', (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const url = URL.createObjectURL(file);
+                        audioElement.src = url;
+                        audioElement.load();
+                        if (trackNameSpan) {
+                            const name = file.name.substring(0, 20);
+                            trackNameSpan.innerText = name;
+                        }
+                    }
+                });
+            }
+        });
+
+        // CORAZONES FLOTANTES DE FONDO
+        const canvas = document.getElementById('floating-hearts');
+        if (canvas) {
+            let ctx = canvas.getContext('2d');
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let particles = [];
+            
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            
+            class HeartParticle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 12 + 8;
+                    this.speedY = Math.random() * 0.5 + 0.2;
+                    this.speedX = (Math.random() - 0.5) * 0.2;
+                    this.opacity = Math.random() * 0.4 + 0.2;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.opacity;
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('❤️', this.x, this.y);
+                    ctx.restore();
+                }
+                update() {
+                    this.y -= this.speedY;
+                    this.x += this.speedX;
+                    if (this.y < -20) this.y = height + 20;
+                }
+            }
+            
+            resizeCanvas();
+            for (let i = 0; i < 40; i++) particles.push(new HeartParticle());
+            
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (let p of particles) {
+                    p.update();
+                    p.draw();
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
         }
     </script>
-
 </body>
 </html>
